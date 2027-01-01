@@ -18,6 +18,8 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [react(), sitemap()],
   vite: {
+    // VITE_APP_ is the prefix of the EmailJS variables on Vercel.
+    envPrefix: ["PUBLIC_", "VITE_APP_"],
     plugins: [tailwindcss()],
   },
 });

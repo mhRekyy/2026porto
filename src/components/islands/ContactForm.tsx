@@ -15,9 +15,9 @@ interface Props {
   email: string;
 }
 
-const SERVICE_ID = import.meta.env.PUBLIC_EMAILJS_SERVICE_ID;
-const TEMPLATE_ID = import.meta.env.PUBLIC_EMAILJS_TEMPLATE_ID;
-const PUBLIC_KEY = import.meta.env.PUBLIC_EMAILJS_PUBLIC_KEY;
+const SERVICE_ID = import.meta.env.VITE_APP_EMAILJS_SERVICE_ID;
+const TEMPLATE_ID = import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID;
+const PUBLIC_KEY = import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY;
 
 const fieldClass =
   "w-full rounded-2xl border border-line bg-surface-2 px-4 py-3.5 text-base text-fg placeholder:text-subtle transition-colors focus:border-accent focus:outline-none";
@@ -34,7 +34,7 @@ export default function ContactForm({ email }: Props) {
     if (!form) return;
 
     if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
-      console.error("EmailJS is not configured: set the PUBLIC_EMAILJS_* environment variables.");
+      console.error("EmailJS is not configured: set the VITE_APP_EMAILJS_* environment variables.");
       setStatus("error");
       return;
     }

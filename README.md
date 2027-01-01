@@ -85,11 +85,11 @@ All text and numbers live in data files — no component changes needed.
 
 | Variable | Description |
 | --- | --- |
-| `PUBLIC_EMAILJS_SERVICE_ID` | EmailJS service ID |
-| `PUBLIC_EMAILJS_TEMPLATE_ID` | EmailJS template ID (template uses `name`, `email`, `message`) |
-| `PUBLIC_EMAILJS_PUBLIC_KEY` | EmailJS public key |
+| `VITE_APP_EMAILJS_SERVICE_ID` | EmailJS service ID |
+| `VITE_APP_EMAILJS_TEMPLATE_ID` | EmailJS template ID (template uses `name`, `email`, `message`) |
+| `VITE_APP_EMAILJS_PUBLIC_KEY` | EmailJS public key |
 
-The `PUBLIC_` prefix is required because the form runs in the browser — these values
+The `VITE_APP_` prefix (see `envPrefix` in `astro.config.mjs`) exposes them because the form runs in the browser — these values
 are public by design. Restrict the allowed origins to your domain in the EmailJS
 dashboard. On Vercel, add the same variables under **Settings → Environment Variables**.
 
