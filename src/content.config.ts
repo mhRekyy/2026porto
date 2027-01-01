@@ -87,7 +87,7 @@ const experience = defineCollection({
       period: z.string(),
       /** Used for sorting — newest first. */
       startYear: z.number().int(),
-      summary: z.string(),
+      summary: z.string().optional(),
       /** Small pills under the period. */
       tags: z.array(z.string()).default([]),
       highlights: z.array(z.string()).default([]),

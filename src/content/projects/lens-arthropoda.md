@@ -18,7 +18,7 @@ stats:
 featured: true
 order: 4
 cover: ../../assets/projects/lens-arthropoda.webp
-coverAlt: LensArthropoda interface on a dark green theme with an image upload area on the left and an empty results panel on the right.
+coverAlt: LensArthropoda naming an aphid from a photo with 91.7% confidence, next to other candidates and AI-written insights.
 links:
   demo: https://lens-arthropoda-ml.vercel.app
   github: https://github.com/mhRekyy/LensArthropoda-ML
@@ -38,6 +38,8 @@ results:
   - One upload returns the species, a confidence score for the top predictions and written insights.
   - Predictions keep working even when the AI insight service is rate-limited.
 
-# TODO(lens-gallery): add 2–4 screenshots (result card with bar chart, AI insights, mobile view) to src/assets/projects/ and list them here.
-gallery: []
+gallery:
+  - src: ../../assets/projects/lens-arthropoda-insights.webp
+    alt: LensArthropoda result for an aphid photo, with the taxonomy tab of the AI insights open.
+    caption: The AI insights, here on the taxonomy tab.
 ---

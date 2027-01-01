@@ -26,7 +26,9 @@ const schools = (await getCollection("education")).map(({ data }) => ({
   summary: data.location ?? "",
   points: [] as string[],
 }));
-const entries = [...jobs.sort((a, b) => b.startYear - a.startYear), ...(education ? schools : [])];
+/** Most recent year named in a period label, so ongoing roles come first. */
+const lastYear = (period: string) => Math.max(...(period.match(/\d{4}/g) ?? ["0"]).map(Number));
+const entries = [...jobs.sort((a, b) => lastYear(b.period) - lastYear(a.period) || b.startYear - a.startYear), ...(education ? schools : [])];
 ---
 
 <ol>
@@ -46,7 +48,7 @@ const entries = [...jobs.sort((a, b) => b.startYear - a.startYear), ...(educatio
               <p class="mt-1 text-muted">{entry.company}</p>
             </div>
           </div>
-          <p class="mt-5 max-w-[60ch] text-lg text-soft">{entry.summary}</p>
+          {entry.summary && <p class="mt-5 max-w-[60ch] text-lg text-soft">{entry.summary}</p>}
           {entry.points.length > 0 && (
             <ul class="mt-3 grid max-w-[60ch] gap-1.5 text-muted">
               {entry.points.map((point) => <li class="point">{point}</li>)}

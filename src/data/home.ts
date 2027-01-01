@@ -53,10 +53,9 @@ export interface Job {
   open?: boolean;
 }
 
-// TODO(lab): add `period` and `text` for both lab assistant roles.
 export const jobs: Job[] = [
-  { role: "Lab Assistant, Software Engineering", org: "Universitas Syiah Kuala" },
-  { role: "Lab Assistant, Computer Vision", org: "Universitas Syiah Kuala" },
+  { role: "Lab Assistant, Computer Vision", org: "Universitas Syiah Kuala", period: "2026/2027", text: "Teaching the lab sessions that run alongside the lectures, and guiding students through the material up to the final exam." },
+  { role: "Lab Assistant, Software Engineering", org: "Universitas Syiah Kuala", period: "2025/2026", text: "Taught the hands-on lab sessions and briefed students on the course material, through to the final exam." },
   { role: "Full-Stack Developer Intern", org: "Badan Kepegawaian Aceh", period: "Jan to Feb 2026", text: "Built five features of the KORPRI Aceh website with CodeIgniter 4 and MariaDB, in a team of three.", open: true },
   { role: "Freelance Web Developer", org: "Fastwork", period: "2022 to 2025", text: "Worked with more than ten clients, from the first brief to the finished site." },
 ];
