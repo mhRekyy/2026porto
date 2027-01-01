@@ -1,0 +1,27 @@
+---
+/** Section heading. Use `as="h1"` exactly once per page (the page's main heading). */
+interface Props {
+  title: string;
+  /** Optional words appended to the title. */
+  highlight?: string;
+  description?: string;
+  as?: "h1" | "h2";
+  id?: string;
+  class?: string;
+}
+
+const { title, highlight, description, as: Tag = "h2", id, class: className } = Astro.props;
+---
+
+<div class:list={["reveal max-w-4xl", className]}>
+  <Tag
+    id={id}
+    class:list={[
+      "leading-[1.08] text-fg",
+      Tag === "h1" ? "text-[clamp(2.2rem,6.4vw,5rem)]" : "text-[clamp(1.75rem,3vw,2.5rem)]",
+    ]}
+  >
+    {title}{highlight && ` ${highlight}`}
+  </Tag>
+  {description && <p class="mt-5 max-w-2xl text-lg text-muted">{description}</p>}
+</div>

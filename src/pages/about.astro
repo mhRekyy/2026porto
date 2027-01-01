@@ -1,0 +1,172 @@
+---
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SectionTitle from "../components/SectionTitle.astro";
+import StatusBadge from "../components/StatusBadge.astro";
+import Button from "../components/Button.astro";
+import Icon from "../components/Icon.astro";
+import Marquee from "../components/Marquee.astro";
+import ExperienceTimeline from "../components/ExperienceTimeline.astro";
+import EducationList from "../components/EducationList.astro";
+import ProcessSteps from "../components/ProcessSteps.astro";
+import CertificateGrid from "../components/CertificateGrid.astro";
+import StatGrid from "../components/StatGrid.astro";
+import ServiceAccordion from "../components/ServiceAccordion.astro";
+import { site } from "../data/site";
+import { socials } from "../data/socials";
+import avatar from "../assets/images/about.jpg";
+
+const hasCertificates = (await getCollection("certificates")).length > 0;
+const linkedin = socials.find((s) => s.label === "LinkedIn");
+const github = socials.find((s) => s.label === "GitHub");
+---
+
+<BaseLayout
+  title="About"
+  description="About Muhammad Reky, web developer and designer from Aceh: experience, education at Universitas Syiah Kuala, tech stack, working process and services."
+>
+  <!-- Profile -->
+  <section class="container-page pt-20 pb-20 md:pt-32" aria-labelledby="about-title">
+    <div class="grid items-start gap-12 lg:grid-cols-12 lg:gap-10">
+      <aside class="reveal lg:col-span-4" aria-label="Profile">
+        <div class="rounded-none border border-line bg-surface p-6">
+          <Image
+            src={avatar}
+            alt="Muhammad Reky smiling on campus in a navy student shirt"
+            widths={[240, 400, 640]}
+            sizes="(min-width: 1024px) 320px, 240px"
+            class="aspect-square w-full max-w-60 rounded-2xl object-cover lg:max-w-none"
+            loading="eager"
+          />
+          <p class="mt-5 font-display text-2xl">{site.name}</p>
+          <p class="text-muted">{site.tagline}</p>
+          <p class="mt-3 flex items-center gap-1.5 text-sm text-subtle">
+            <Icon name="map-pin" class="size-4 shrink-0" />
+            {site.city} ({site.timezone})
+          </p>
+          <StatusBadge class="mt-5" />
+          <div class="mt-5 border-t border-line pt-5">
+            <p class="font-mono text-xs tracking-wider text-subtle uppercase">Open to</p>
+            <ul class="mt-3 flex flex-wrap gap-2" aria-label="Open to">
+              {
+                site.openTo.map((item) => (
+                  <li class="border border-line px-3 py-1 text-sm text-muted">{item}</li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <div class="lg:col-span-8">
+        <SectionTitle
+          as="h1"
+          id="about-title"
+          title="A web developer who"
+          highlight="speaks design."
+        />
+        <div class="reveal mt-8 flex max-w-2xl flex-col gap-5 text-base text-muted sm:text-lg">
+          <p>
+            I'm Muhammad Reky, an Informatics student at Universitas Syiah Kuala in Aceh, Indonesia.
+            I build websites and web apps end to end — research, interface design, frontend,
+            backend and deployment.
+          </p>
+          <p>
+            Before code, I spent years in graphic design: branding events, running social media
+            feeds and designing for clients on Fastwork. That background shapes how I build — clear
+            hierarchy, consistent details and interfaces that feel effortless to use.
+          </p>
+          <p>
+            Lately I've been pairing the web with machine learning, turning models into tools people
+            can actually use, like an insect identifier and a multilingual voice assistant.
+          </p>
+        </div>
+        <div class="reveal mt-9 flex flex-wrap gap-3">
+          <Button href={site.cvUrl} size="lg" icon="download" download>Download resume</Button>
+          {
+            linkedin && (
+              <Button href={linkedin.href} variant="secondary" size="lg" icon="arrow-up-right" external ariaLabel="LinkedIn profile">
+                LinkedIn
+              </Button>
+            )
+          }
+          {
+            github && (
+              <Button href={github.href} variant="ghost" size="lg" icon="arrow-up-right" external ariaLabel="GitHub profile">
+                GitHub
+              </Button>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tech stack -->
+  <section class="border-t border-line" aria-labelledby="stack-title">
+    <div class="container-page py-20">
+      <SectionTitle id="stack-title" title="Tools I use every day" />
+      <div class="mt-12">
+        <Marquee />
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience -->
+  <section class="sec" aria-labelledby="experience-title">
+    <SectionTitle id="experience-title" title="Experience" />
+    <div class="mt-16"><ExperienceTimeline education={false} /></div>
+  </section>
+
+  <!-- Education -->
+  <section class="sec" aria-labelledby="education-title">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-4">
+        <SectionTitle id="education-title" title="Education" />
+      </div>
+      <div class="lg:col-span-8">
+        <EducationList />
+      </div>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="sec" aria-labelledby="process-title">
+    <SectionTitle
+      id="process-title"
+      title="From idea to"
+      highlight="launch"
+      description="A simple four-step process that keeps you involved and the project on track."
+    />
+    <div class="mt-12">
+      <ProcessSteps />
+    </div>
+  </section>
+
+  <!-- Certificates (hidden automatically while the list is empty) -->
+  {
+    hasCertificates && (
+      <section class="sec" aria-labelledby="certificates-title">
+        <SectionTitle id="certificates-title" title="Certificates" />
+        <div class="mt-12">
+          <CertificateGrid />
+        </div>
+      </section>
+    )
+  }
+
+  <!-- What I do -->
+  <section id="what-i-do" class="sec" aria-labelledby="services-title">
+    <SectionTitle
+      id="services-title"
+      title="Services &"
+      highlight="numbers"
+      description="What I can help you with, and what I've delivered so far."
+    />
+    <StatGrid class="mt-12" />
+    <div class="mt-10">
+      <ServiceAccordion />
+    </div>
+  </section>
+</BaseLayout>

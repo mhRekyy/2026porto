@@ -1,0 +1,27 @@
+---
+import { process } from "../data/process";
+---
+
+<ol class="grid gap-4 sm:grid-cols-2">
+  {
+    process.map((item) => (
+      <li class="reveal flex flex-col gap-4 rounded-3xl border border-line bg-surface p-6 sm:p-8">
+        <span class="step-number font-display text-6xl leading-none" aria-hidden="true">
+          {item.step}
+        </span>
+        <h3 class="font-display text-2xl">
+          <span class="sr-only">Step {Number(item.step)}: </span>
+          {item.title}
+        </h3>
+        <p class="text-muted">{item.description}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .step-number {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-accent);
+  }
+</style>

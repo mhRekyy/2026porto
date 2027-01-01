@@ -1,0 +1,202 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Picture } from "astro:assets";
+import Icon from "./Icon.astro";
+import { caseStudyUrl, transitionNames } from "../lib/projects";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  /** compact: home grid · feature: wide card, text beside cover · detailed: /project list with problem/solution/role */
+  variant?: "compact" | "feature" | "detailed";
+  /** Load the cover eagerly (use for the first card above the fold). */
+  eager?: boolean;
+  headingLevel?: "h2" | "h3";
+}
+
+const { project, variant = "compact", eager = false, headingLevel: Heading = "h3" } = Astro.props;
+const { title, summary, problem, solution, role, category, year, stack, cover, coverAlt, links } =
+  project.data;
+
+const linkItems = [
+  links.demo && { label: "Live demo", href: links.demo },
+  links.github && { label: "GitHub", href: links.github },
+  links.other && { label: links.other.label, href: links.other.url },
+].filter(Boolean) as { label: string; href: string }[];
+
+const detailed = variant === "detailed";
+/** Design work is the image itself: stack the card and show the cover uncropped. */
+const fullCover = detailed && project.data.type === "design" && Boolean(cover);
+/** Development covers in the list: whole screenshot, centred in its half of the card. */
+const framed = detailed && !fullCover && Boolean(cover);
+/** Cover beside the text on large screens. */
+const feature = variant === "feature";
+const sideBySide = feature || (detailed && !fullCover);
+/** Detail page, when the project has one. The title link covers the whole card. */
+const caseStudy = caseStudyUrl(project);
+const vt = transitionNames(project);
+---
+
+<article
+  class:list={[
+    "group reveal relative flex flex-col overflow-hidden rounded-3xl border border-line bg-surface transition-colors duration-300 hover:border-line-strong",
+    sideBySide && (feature ? "md:flex-row-reverse" : "lg:flex-row"),
+  ]}
+>
+  <!-- Cover -->
+  <div
+    transition:name={caseStudy ? vt.cover : undefined}
+    class:list={[
+      "relative overflow-hidden border-line bg-surface-2",
+      !fullCover && "aspect-[16/10]",
+      framed && "lg:flex lg:items-center lg:p-6",
+      feature
+        ? "border-b md:w-1/2 md:shrink-0 md:border-b-0 md:border-l md:aspect-auto md:min-h-96"
+        : sideBySide ? "border-b lg:w-1/2 lg:shrink-0 lg:border-r lg:border-b-0 lg:aspect-auto" : "border-b",
+    ]}
+  >
+    {
+      cover ? (
+        <Picture
+          src={cover}
+          alt={coverAlt!}
+          formats={["avif", "webp"]}
+          fallbackFormat="webp"
+          widths={[480, 800, 1200]}
+          sizes={detailed ? "(min-width: 1024px) 600px, 100vw" : "(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"}
+          loading={eager ? "eager" : "lazy"}
+          fetchpriority={eager ? "high" : undefined}
+          class:list={[
+            "w-full",
+            fullCover
+              ? "h-auto"
+              : framed
+                ? "h-full object-cover object-top lg:h-auto lg:rounded-xl"
+                : "h-full object-cover object-top transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]",
+          ]}
+        />
+      ) : (
+        <div
+          class="cover-pattern flex h-full min-h-56 w-full flex-col justify-between p-6"
+          role="img"
+          aria-label={`Placeholder cover for ${title}: ${stack.join(", ")}`}
+        >
+          <Icon name="code" class="size-8 text-accent" />
+          <p class="font-display text-3xl leading-tight text-fg/90 sm:text-4xl">
+            {title}
+          </p>
+          <p class="font-mono text-xs tracking-wider text-subtle uppercase">
+            {stack.slice(0, 3).join(" · ")}
+          </p>
+        </div>
+      )
+    }
+  </div>
+
+  <!-- Body -->
+  <div class="flex flex-1 flex-col gap-4 p-6 sm:p-8">
+    <p class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tracking-wider text-accent uppercase">
+      <span>{category}</span>
+      <span class="text-subtle" aria-hidden="true">/</span>
+      <span class="text-subtle">{year}</span>
+    </p>
+
+    <Heading
+      class="font-display text-2xl leading-tight sm:text-3xl"
+      transition:name={caseStudy ? vt.title : undefined}
+    >
+      {
+        caseStudy ? (
+          <a href={caseStudy} class="card-link transition-colors hover:text-accent">
+            {title}
+          </a>
+        ) : (
+          title
+        )
+      }
+    </Heading>
+    <p class="text-muted">{summary}</p>
+
+    {
+      detailed && (
+        <dl class="grid gap-4 border-t border-line pt-4 text-sm sm:text-base">
+          <div>
+            <dt class="font-mono text-xs tracking-wider text-subtle uppercase">Problem</dt>
+            <dd class="mt-1 text-muted">{problem}</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs tracking-wider text-subtle uppercase">What I built</dt>
+            <dd class="mt-1 text-muted">{solution}</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs tracking-wider text-subtle uppercase">My role</dt>
+            <dd class="mt-1 text-muted">{role}</dd>
+          </div>
+        </dl>
+      )
+    }
+
+    <ul class="flex flex-wrap gap-2" aria-label="Tech stack">
+      {
+        stack.map((tech) => (
+          <li class="border border-line px-3 py-1 font-mono text-xs text-muted">{tech}</li>
+        ))
+      }
+    </ul>
+
+    {
+      (caseStudy || linkItems.length > 0) && (
+        <ul class="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-2">
+          {caseStudy && (
+            <li aria-hidden="true">
+              <span class="inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+                Case study
+                <Icon name="arrow-right" class="size-4 transition-transform motion-safe:group-hover:translate-x-0.5" />
+              </span>
+            </li>
+          )}
+          {linkItems.map((link) => (
+            <li class="relative z-10">
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group/link inline-flex items-center gap-1.5 text-sm font-medium text-fg transition-colors hover:text-accent"
+                aria-label={`${link.label} — ${title} (opens in a new tab)`}
+              >
+                {link.label}
+                <Icon
+                  name="arrow-up-right"
+                  class="size-4 text-accent transition-transform motion-safe:group-hover/link:translate-x-0.5 motion-safe:group-hover/link:-translate-y-0.5"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  /* Stretch the title link over the whole card; other links sit above it (z-10). */
+  .card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .card-link:focus-visible {
+    outline: none;
+  }
+  .card-link:focus-visible::after {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+    border-radius: 1.5rem;
+  }
+
+  .cover-pattern {
+    background-color: var(--color-surface-2);
+    background-image: radial-gradient(rgb(255 92 0 / 0.16) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+</style>

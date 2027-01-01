@@ -1,0 +1,44 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Glyphs from "../components/Glyphs.astro";
+import { site } from "../data/site";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  /** Structured data (schema.org) printed as JSON-LD in <head>. */
+  jsonLd?: Record<string, unknown>;
+}
+
+const head = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <BaseHead {...head} />
+  </head>
+  <body id="top" class="flex min-h-dvh flex-col text-fg antialiased">
+    <a
+      href="#main"
+      class="sr-only-focusable fixed top-3 left-3 z-[200] bg-fg px-4 py-2 text-bg"
+    >
+      Skip to content
+    </a>
+    <Glyphs />
+    <Header />
+    <main id="main" class="w-full flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import "../scripts/animations";
+    </script>
+  </body>
+</html>

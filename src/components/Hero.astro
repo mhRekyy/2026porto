@@ -1,0 +1,91 @@
+---
+/** First screen: one sentence, the wordmark and a small Reky who hops to the letter under the cursor (scripts/home.js). */
+import { site } from "../data/site";
+import { hero } from "../data/home";
+import { ctaHref } from "../data/navigation";
+---
+
+<section class="hero">
+  <div class="l">
+    <h1>{hero.lines.map((line) => <span style="display:block">{line}</span>)}</h1>
+    <div>
+      <a class="btn" href={ctaHref}>Let’s talk</a>
+      <a class="txt" href={site.cvUrl} download>Download CV</a>
+    </div>
+  </div>
+  <p class="r">{hero.intro}</p>
+<svg viewBox="0 0 1440 424" aria-label="Reky">
+<use href="#g-R" class="ltr">
+</use>
+<use href="#g-Rh" class="hole">
+</use>
+<use href="#g-kk" class="ltr">
+</use>
+<use href="#g-ee" class="ltr">
+</use>
+<use href="#g-eh" class="hole">
+</use>
+<path d="M0 334H1440V425H0Z" fill="var(--sig)">
+</path>
+<use href="#g-yy" class="ltr" style="stroke-width:20">
+</use>
+<g id="me" pointer-events="none" transform="translate(500 79) scale(1.5)">
+<g class="leg la" style="transform-origin:-8px -36px">
+<path d="M-15-40h13v34h8v6h-21z" fill="var(--ink)">
+</path>
+</g>
+<g class="leg lb" style="transform-origin:7px -36px">
+<path d="M0-40h13v34h8v6H0z" fill="var(--ink)">
+</path>
+</g>
+<path d="M-4-92h12v14H-4z" fill="#c98a5d">
+</path>
+<path d="M-18-82h34l5 8 1 39h-42l-1-39z" fill="#2f3d72">
+</path>
+<path d="M-3-82h12l-3 9z" fill="var(--ink)">
+</path>
+<path d="M-6-84l9 4 3 8-9 1z M10-83l5 2-1 9-7-1z" fill="#3f5190">
+</path>
+<path d="M6-71v36" stroke="#1f2a50" stroke-width="1.4">
+</path>
+<path d="M5-66h2v2h-2zM5-56h2v2h-2zM5-46h2v2h-2z" fill="#dfe4f5">
+</path>
+<path d="M-5-60H3v9h-8zM9-60h9v9H9z" fill="#1f2a50">
+</path>
+<path d="M-5-60H3v3h-8zM9-60h9v3H9z" fill="#3f5190">
+</path>
+<path d="M-5-65H3v2h-8z" fill="#fff">
+</path>
+<path d="M13.500-71l4.300 3.100-1.600 5h-5.400l-1.600-5z" fill="#7d1f35">
+</path>
+<path d="M12.500-68h2v3.600h-2z" fill="#5fd08a">
+</path>
+<g class="head" style="transform-origin:0 -82px">
+<path d="M-12-113h26v9l4 6h-4v11q0 3-3 3H-6q-6 0-6-6z" fill="var(--skin)">
+</path>
+<path d="M-15-97v-15l2-9 8-7 14-2 9 4 2 7-3 7-4-2q-8 3-15 1l-3 5v6h-3v5z" fill="var(--ink)">
+</path>
+<path d="M-10-104h5v8h-3z" fill="#c98a5d">
+</path>
+<path d="M7-104h4v5H7z" fill="var(--ink)">
+</path>
+<path d="M5-108h7" stroke="var(--ink)" stroke-width="2">
+</path>
+<path d="M5-92h8q-1 4-5 4-3 0-3-4z" fill="#fff">
+</path>
+</g>
+<g class="arm" style="transform-origin:-12px -74px">
+<path d="M-17-80h30v12h-30z" fill="#2f3d72" stroke="#1f2a50" stroke-width="1.500">
+</path>
+<path d="M13-80h5v12h-5z" fill="#3f5190">
+</path>
+<path d="M18-79h12v9H18z" fill="var(--skin)">
+</path>
+<path d="M-3-79l4 5-4 5-4-5z" fill="#f2b21b">
+</path>
+</g>
+<path d="M-18-83h13v4h-13z" fill="#3f5190">
+</path>
+</g>
+</svg>
+</section>

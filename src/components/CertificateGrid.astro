@@ -1,0 +1,40 @@
+---
+/**
+ * Certificates. Renders nothing at all when certificates.json is empty,
+ * so the page can include it unconditionally — see `hasCertificates()`.
+ */
+import { getCollection } from "astro:content";
+import Icon from "./Icon.astro";
+
+const certificates = (await getCollection("certificates")).sort(
+  (a, b) => b.data.year - a.data.year,
+);
+---
+
+{
+  certificates.length > 0 && (
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {certificates.map(({ data }) => (
+        <li class="reveal flex flex-col gap-3 rounded-3xl border border-line bg-surface p-6">
+          <Icon name="award" class="size-6 text-accent" />
+          <h3 class="font-display text-xl leading-snug">{data.title}</h3>
+          <p class="text-sm text-muted">
+            {data.issuer} · {data.year}
+          </p>
+          {data.url && (
+            <a
+              href={data.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-auto inline-flex items-center gap-1.5 text-sm font-medium hover:text-accent"
+              aria-label={`View certificate: ${data.title} (opens in a new tab)`}
+            >
+              View certificate
+              <Icon name="arrow-up-right" class="size-4 text-accent" />
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

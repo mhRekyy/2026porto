@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+/* Newsreader (OFL, licence in public/fonts), Latin subset. Its optical size follows the text size. */
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/Newsreader-Variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------
+   Design tokens: cream paper, near-black ink and one signal colour.
+   Visitors can change --sig with the swatches in the footer.
+   Tailwind exposes each token as a utility (bg-bg, text-muted…).
+   ------------------------------------------------------------------ */
+:root {
+  --paper: #f4eddf;
+  --sand: #e9dfc9;
+  --white: #fffdf8;
+  --ink: #15171f;
+  --sig: #ee3f0c;
+  --skin: #e3a273;
+  --g: clamp(20px, 2.3vw, 34px);
+  --w: min(1180px, 100% - 2 * var(--g));
+  --e: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme {
+  --color-bg: #f4eddf;
+  --color-surface: #fffdf8;
+  --color-surface-2: #e9dfc9;
+  --color-line: #ddd1b8;
+  --color-line-strong: #b9ab8d;
+  --color-fg: #15171f;
+  --color-soft: #15171f;
+  --color-muted: #4a4a4d;
+  --color-subtle: #66625a;
+  --color-accent: var(--sig);
+  --color-accent-text: var(--sig);
+  --color-accent-ink: #fffdf8;
+  --color-ok: #15803d;
+  --color-cell: #e9dfc9;
+  --color-pocket: #ddd1b8;
+  --color-track: #fffdf8;
+  --shadow-pill: none;
+  --shadow-card: none;
+
+  --font-sans: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-sans);
+
+  /* Square corners throughout */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: linear(0, 0.36 8%, 0.78 17%, 1.01 26%, 1.075 34%, 1.06 43%, 1.015 58%, 0.995 72%, 1);
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+  }
+
+  body {
+    line-height: 1.5;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.036em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Reveal-on-scroll (driven by src/scripts/animations.ts)
+   Hidden ONLY when JS is available and motion is allowed. If the script
+   never runs, the fail-safe animation shows everything after 2s.
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.5s var(--ease-out-expo),
+      transform 0.7s var(--ease-out-expo);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .js:not(.reveal-ready) .reveal {
+    animation: reveal-failsafe 0s 2s forwards;
+  }
+}
+
+@keyframes reveal-failsafe {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Small reusable pieces
+   ------------------------------------------------------------------ */
+@layer components {
+  /* "Reky" wordmark, shared by the hero and the footer (shapes in Glyphs.astro) */
+  .ltr {
+    fill: var(--sig);
+    stroke: var(--paper);
+    stroke-width: 26;
+    paint-order: stroke;
+    stroke-linejoin: round;
+  }
+  .hole {
+    fill: var(--paper);
+  }
+
+  /* The page column */
+  .container-page,
+  .sec {
+    width: 100%;
+    max-width: 77rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  .sec {
+    padding-block: 3.25rem;
+  }
+  @media (min-width: 768px) {
+    .container-page,
+    .sec {
+      padding-inline: 2.5rem;
+    }
+    .sec {
+      padding-block: 5.25rem;
+    }
+  }
+
+  /* Visually hidden but available to screen readers */
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Page transitions — the browser's cross-document View Transitions,
+   so there is no client-side router and no extra JavaScript.
+   Elements marked with Astro's `transition:name` (project cover and
+   title, dock) morph between pages; everything else cross-fades.
+   Browsers without support simply navigate normally.
+   Only enabled when the visitor has not asked for reduced motion.
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0.35s;
+    animation-timing-function: var(--ease-out-expo);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

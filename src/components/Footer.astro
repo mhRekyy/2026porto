@@ -1,0 +1,136 @@
+---
+/** Site footer: links, the wordmark and the colour swatches. */
+import { socials } from "../data/socials";
+import { site } from "../data/site";
+
+const colours = [
+  { name: "Orange", value: "#ee3f0c" },
+  { name: "Blue", value: "#1f46e0" },
+  { name: "Green", value: "#0b7350" },
+];
+---
+
+<footer>
+  <div class="inner">
+    <div class="first">
+      <p class="thanks">Thanks for scrolling this far.</p>
+      <ul>
+        {
+          socials.map((s) => {
+            const external = s.label !== "Email";
+            return (
+              <li>
+                <a href={s.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+                  {s.label}
+                  {external && <span class="sr-only"> (opens in a new tab)</span>}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+    <svg viewBox="34 0 1372 412" aria-hidden="true">
+      <use href="#g-R" class="ltr"></use><use href="#g-Rh" class="hole"></use>
+      <use href="#g-kk" class="ltr"></use>
+      <use href="#g-ee" class="ltr"></use><use href="#g-eh" class="hole"></use>
+      <use href="#g-yy" class="ltr"></use>
+    </svg>
+    <div class="last">
+      <span>© {new Date().getFullYear()} {site.name}</span>
+      <div class="colours" data-colours role="group" aria-label="Site colour">
+        <span aria-hidden="true">Pick a colour</span>
+        {colours.map((c, i) => <button type="button" style={`background:${c.value}`} data-value={c.value} aria-label={c.name} aria-pressed={i === 0 ? "true" : "false"} />)}
+      </div>
+      <a href="#top">Back to top</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    padding: 64px 0 34px;
+    background: var(--paper);
+  }
+  .inner {
+    width: var(--w);
+    margin-inline: auto;
+  }
+  .first {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 40px;
+    margin-bottom: 52px;
+  }
+  .thanks {
+    font: 400 clamp(28px, 3vw, 42px) / 1 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+  }
+  li a {
+    border-bottom: 1px solid;
+  }
+  a:hover {
+    color: var(--sig);
+  }
+  svg {
+    width: 100%;
+    overflow: visible;
+  }
+  .last {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    margin-top: 26px;
+    font-size: 15px;
+  }
+  .colours {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  button {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--paper);
+    cursor: pointer;
+  }
+  button[aria-pressed="true"] {
+    outline: 2px solid var(--ink);
+  }
+  @media (max-width: 800px) {
+    .colours {
+      order: 3;
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  // The chosen colour is remembered; BaseHead applies it before first paint.
+  const root = document.documentElement;
+  const swatches = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-colours] button"));
+  const press = (value: string) => swatches.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === value)));
+  const saved = root.style.getPropertyValue("--sig");
+  if (saved) press(saved);
+  swatches.forEach((b) =>
+    b.addEventListener("click", () => {
+      const value = b.dataset.value!;
+      root.style.setProperty("--sig", value);
+      press(value);
+      try {
+        localStorage.setItem("colour", value);
+      } catch {
+        // Storage can be blocked; the colour still changes on this page.
+      }
+    }),
+  );
+</script>

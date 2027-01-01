@@ -1,0 +1,278 @@
+---
+/**
+ * Project case study — one static page per project that has `process` steps.
+ * Content lives in src/content/projects/<slug>.md.
+ */
+import type { GetStaticPaths } from "astro";
+import { getImage, Picture } from "astro:assets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Button from "../../components/Button.astro";
+import Icon from "../../components/Icon.astro";
+import { getProjects, hasCaseStudy, transitionNames, type Project } from "../../lib/projects";
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects(hasCaseStudy);
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+const { project, next } = Astro.props;
+const { title, summary, problem, solution, role, category, year, stack, cover, coverAlt, links } =
+  project.data;
+const { process, results, gallery, video } = project.data;
+const poster = video && cover ? await getImage({ src: cover, width: 1280, height: 720, fit: "cover", position: "top", format: "webp" }) : undefined;
+const vt = transitionNames(project);
+
+const sections = [
+  { id: "overview", label: "Overview" },
+  video && { id: "video", label: "Video" },
+  { id: "problem", label: "Problem" },
+  { id: "role", label: "My Role" },
+  { id: "stack", label: "Tech Stack" },
+  { id: "process", label: "Process & Challenges" },
+  results.length > 0 && { id: "results", label: "Results" },
+  gallery.length > 0 && { id: "gallery", label: "Gallery" },
+].filter(Boolean) as { id: string; label: string }[];
+
+const sectionTitle = "font-display text-2xl leading-tight text-soft sm:text-3xl";
+const prose = "mt-5 max-w-2xl text-base text-muted sm:text-lg";
+---
+
+<BaseLayout
+  title={`${title} — Case study`}
+  description={`${summary} Case study: problem, role, tech stack, process and results.`}
+>
+  <article>
+    <!-- Header -->
+    <header class="container-page pt-20 pb-10 md:pt-32">
+      <a
+        href="/project/"
+        class="group inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-accent"
+      >
+        <Icon
+          name="arrow-right"
+          class="size-4 rotate-180 transition-transform motion-safe:group-hover:-translate-x-0.5"
+        />
+        All projects
+      </a>
+
+      <p
+        class="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tracking-wider text-accent uppercase"
+      >
+        <span>{category}</span>
+        <span class="text-subtle" aria-hidden="true">/</span>
+        <span class="text-subtle">{year}</span>
+      </p>
+      <h1 class="mt-4 max-w-4xl text-[clamp(2rem,10.5vw,3rem)] leading-[1.02] sm:text-6xl">
+        <span class="inline-block" transition:name={vt.title}>{title}</span>
+      </h1>
+      <p class="mt-6 max-w-2xl text-lg text-muted sm:text-xl">{summary}</p>
+
+      {
+        (links.demo || links.github || links.other) && (
+          <div class="mt-9 flex flex-wrap gap-3">
+            {links.demo && (
+              <Button href={links.demo} size="lg" icon="arrow-up-right" external ariaLabel={`Live demo of ${title}`}>
+                Live demo
+              </Button>
+            )}
+            {links.github && (
+              <Button
+                href={links.github}
+                variant="secondary"
+                size="lg"
+                icon="arrow-up-right"
+                external
+                ariaLabel={`Source code of ${title} on GitHub`}
+              >
+                GitHub
+              </Button>
+            )}
+            {links.other && (
+              <Button href={links.other.url} variant={links.demo ? "ghost" : "primary"} size="lg" icon="arrow-up-right" external ariaLabel={`${title} on ${links.other.label}`}>
+                {links.other.label}
+              </Button>
+            )}
+          </div>
+        )
+      }
+    </header>
+
+    <!-- Cover -->
+    {
+      cover && (
+        <div class="container-page">
+          <div transition:name={vt.cover} class="overflow-hidden rounded-3xl">
+          <Picture
+            src={cover}
+            alt={coverAlt!}
+            formats={["avif", "webp"]}
+            fallbackFormat="webp"
+            widths={[640, 960, 1280, 1600]}
+            sizes="(min-width: 1280px) 1200px, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="aspect-[16/9] w-full rounded-3xl border border-line bg-surface-2 object-cover object-top"
+          />
+          </div>
+        </div>
+      )
+    }
+
+    <!-- Body -->
+    <div class="container-page grid gap-12 py-16 sm:py-24 lg:grid-cols-12 lg:gap-10">
+      <aside class="lg:col-span-3">
+        <nav aria-label="On this page" class="lg:sticky lg:top-20">
+          <p class="font-mono text-xs tracking-wider text-subtle uppercase">On this page</p>
+          <ul class="mt-4 flex flex-wrap gap-2 lg:flex-col lg:gap-1">
+            {
+              sections.map((s) => (
+                <li>
+                  <a
+                    href={`#${s.id}`}
+                    class="block border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:text-fg lg:rounded-none lg:border-0 lg:border-l lg:px-4 lg:hover:border-accent"
+                  >
+                    {s.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </aside>
+
+      <div class="flex flex-col gap-20 lg:col-span-9">
+        <section id="overview" aria-labelledby="overview-title">
+          <h2 id="overview-title" class={sectionTitle}>Overview</h2>
+          <p class={prose}>{solution}</p>
+        </section>
+
+        {
+          video && (
+            <section id="video" aria-labelledby="video-title">
+              <h2 id="video-title" class={sectionTitle}>Video</h2>
+              <video
+                src={video}
+                poster={poster?.src}
+                controls
+                playsinline
+                preload="none"
+                aria-label={`Short demo of ${title}`}
+                class="mt-6 aspect-video w-full rounded-2xl border border-line bg-surface-2 object-cover"
+              />
+            </section>
+          )
+        }
+
+        <section id="problem" aria-labelledby="problem-title">
+          <h2 id="problem-title" class={sectionTitle}>Problem</h2>
+          <p class={prose}>{problem}</p>
+        </section>
+
+        <section id="role" aria-labelledby="role-title">
+          <h2 id="role-title" class={sectionTitle}>My Role</h2>
+          <p class={prose}>{role}</p>
+        </section>
+
+        <section id="stack" aria-labelledby="stack-title">
+          <h2 id="stack-title" class={sectionTitle}>Tech Stack</h2>
+          <ul class="mt-6 flex flex-wrap gap-2">
+            {
+              stack.map((tech) => (
+                <li class="border border-line bg-surface px-4 py-2 font-mono text-sm text-fg">
+                  {tech}
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section id="process" aria-labelledby="process-title">
+          <h2 id="process-title" class={sectionTitle}>Process & Challenges</h2>
+          <ol class="mt-8 grid gap-4">
+            {
+              process.map((step, i) => (
+                <li class="rounded-3xl border border-line bg-surface p-6 sm:p-8">
+                  <p class="font-mono text-xs tracking-wider text-accent">
+                    {String(i + 1).padStart(2, "0")}
+                  </p>
+                  <h3 class="mt-3 text-xl sm:text-2xl">{step.title}</h3>
+                  <p class="mt-3 text-muted">{step.body}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+
+        {
+          results.length > 0 && (
+            <section id="results" aria-labelledby="results-title">
+              <h2 id="results-title" class={sectionTitle}>Results</h2>
+              <ul class="mt-6 grid max-w-2xl gap-4">
+                {results.map((result) => (
+                  <li class="flex gap-3 text-base text-muted sm:text-lg">
+                    <span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                    {result}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          gallery.length > 0 && (
+            <section id="gallery" aria-labelledby="gallery-title">
+              <h2 id="gallery-title" class={sectionTitle}>Gallery</h2>
+              <div class="mt-8 grid gap-6 sm:grid-cols-2">
+                {gallery.map((shot) => (
+                  <figure>
+                    <Picture
+                      src={shot.src}
+                      alt={shot.alt}
+                      formats={["avif", "webp"]}
+                      fallbackFormat="webp"
+                      widths={[480, 800, 1200]}
+                      sizes="(min-width: 1024px) 450px, (min-width: 640px) 50vw, 100vw"
+                      loading="lazy"
+                      class="w-full rounded-2xl border border-line bg-surface-2"
+                    />
+                    {shot.caption && <figcaption class="mt-3 text-sm text-subtle">{shot.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )
+        }
+      </div>
+    </div>
+
+    <!-- Next project -->
+    {
+      next.id !== project.id && (
+        <nav aria-label="Next project" class="container-page pb-8">
+          <a
+            href={`/project/${next.id}/`}
+            class="group flex flex-col gap-2 rounded-3xl border border-line bg-surface p-6 transition-colors hover:border-accent sm:flex-row sm:items-center sm:justify-between sm:p-8"
+          >
+            <span>
+              <span class="font-mono text-xs tracking-wider text-subtle uppercase">Next project</span>
+              <span class="mt-2 block font-display text-2xl sm:text-3xl">{next.data.title}</span>
+            </span>
+            <Icon
+              name="arrow-right"
+              class="size-6 text-accent transition-transform motion-safe:group-hover:translate-x-1"
+            />
+          </a>
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>

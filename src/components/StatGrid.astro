@@ -1,0 +1,27 @@
+---
+/**
+ * Headline numbers. The final value is rendered in the HTML; the optional
+ * count-up animation (src/scripts/animations.ts) only enhances it.
+ */
+import { stats } from "../data/stats";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<dl class:list={["grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-3", className]}>
+  {
+    stats.map((stat) => (
+      <div class="reveal flex flex-col gap-2 bg-bg p-6 sm:p-8">
+        <dt class="order-2 font-mono text-xs tracking-wider text-subtle uppercase">{stat.label}</dt>
+        <dd class="order-1 font-display text-5xl tracking-tight sm:text-6xl">
+          <span data-count={stat.value}>{stat.value}</span>
+          <span class="text-accent">{stat.suffix}</span>
+        </dd>
+      </div>
+    ))
+  }
+</dl>

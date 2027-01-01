@@ -1,0 +1,18 @@
+---
+import GitHub from "../assets/logos/social/github.svg";
+import LinkedIn from "../assets/logos/social/linkedin.svg";
+import Instagram from "../assets/logos/social/instagram.svg";
+import Gmail from "../assets/logos/social/gmail.svg";
+
+const icons = { GitHub, LinkedIn, Instagram, Email: Gmail };
+
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className = "size-4" } = Astro.props;
+const Logo = icons[name as keyof typeof icons];
+---
+
+<Logo class={className} fill="currentColor" aria-hidden="true" />

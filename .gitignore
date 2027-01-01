@@ -22,3 +22,16 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment variables (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Astro
+.astro/
+.vercel/
+
+# Local only
+.claude/
+design-2027/

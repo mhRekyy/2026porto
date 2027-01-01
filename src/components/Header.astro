@@ -1,0 +1,115 @@
+---
+/** Site header: logo, home page sections and the contact link. */
+import Face from "./Face.astro";
+import { ctaHref, navLinks } from "../data/navigation";
+
+const path = Astro.url.pathname;
+const current = path.startsWith("/project") ? "projects" : path.startsWith("/about") ? "about" : "";
+---
+
+<header class:list={["bar", { top: path === "/" }]} transition:name="site-header" transition:animate="none" data-header>
+  <a class="logo" href="/" aria-label="Muhammad Reky, home"><Face /></a>
+  <nav aria-label="Main">
+    {navLinks.map((link) => <a href={`/#${link.id}`} class:list={{ on: link.id === current }}>{link.label}</a>)}
+  </nav>
+  <div class="end">
+    <a class="talk-link" href={ctaHref}>Let’s talk</a>
+    <details data-menu>
+      <summary>Menu</summary>
+      <div>{navLinks.map((link) => <a href={`/#${link.id}`}>{link.label}</a>)}</div>
+    </details>
+  </div>
+</header>
+
+<style>
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    padding-inline: var(--g);
+    background: var(--paper);
+    font-size: 17px;
+    transition: background-color 0.3s;
+  }
+  .bar.top:not(.scrolled) {
+    background: transparent;
+  }
+  .logo {
+    width: 38px;
+  }
+  nav {
+    position: absolute;
+    left: 50%;
+    display: flex;
+    gap: 30px;
+    translate: -50% 0;
+  }
+  nav a:hover,
+  nav a.on,
+  .talk-link {
+    color: var(--sig);
+  }
+  .end {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  nav a,
+  .talk-link,
+  summary {
+    padding-block: 12px;
+  }
+  details {
+    display: none;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details div {
+    position: absolute;
+    inset: 72px 0 auto;
+    display: grid;
+    padding: 4px var(--g) 22px;
+    background: var(--paper);
+    border-bottom: 4px solid var(--sig);
+  }
+  details div a {
+    padding-block: 9px;
+    font: 400 30px/1.1 var(--font-display);
+    letter-spacing: -0.04em;
+  }
+  .bar:has(details[open]) {
+    background: var(--paper);
+  }
+  @media (max-width: 800px) {
+    nav {
+      display: none;
+    }
+    details {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector("[data-header]");
+  const mark = () => bar?.classList.toggle("scrolled", scrollY > 40);
+  addEventListener("scroll", mark, { passive: true });
+  mark();
+
+  const menu = document.querySelector<HTMLDetailsElement>("[data-menu]");
+  document.addEventListener("click", (e) => {
+    if (menu?.open && !(e.target as Element).closest("summary")) menu.open = false;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menu?.open) menu.open = false;
+  });
+</script>

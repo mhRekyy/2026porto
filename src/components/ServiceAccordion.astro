@@ -1,0 +1,69 @@
+---
+/** Services as an accordion. Native <details>, so it works without JavaScript. */
+import { services } from "../data/services";
+---
+
+<div>
+  {
+    services.map((service, i) => (
+      <details class="service reveal border-t-2 border-line-strong" name="services" open={i === 0}>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-6">
+          <h3 class="text-[clamp(1.3rem,2.4vw,1.9rem)] leading-[1.15] text-fg">
+            {service.title}
+          </h3>
+          <span class="sign relative size-11 shrink-0 rounded-full bg-accent text-accent-ink" aria-hidden="true" />
+        </summary>
+        <div class="max-w-[53.5rem] pt-1.5 pb-6">
+          <p class="flex flex-wrap gap-x-3 font-semibold text-soft">
+            {service.tools.map((tool, i) => (
+              <>
+                <span>{tool}{i < service.tools.length - 1 && ","}</span>
+              </>
+            ))}
+          </p>
+          <p class="mt-2 text-lg text-muted">{service.description}</p>
+        </div>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .service summary::-webkit-details-marker {
+    display: none;
+  }
+  .sign::before,
+  .sign::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.2rem;
+    height: 3px;
+    border-radius: 3px;
+    background: currentColor;
+    translate: -50% -50%;
+    transition: rotate 0.3s var(--ease-out-expo);
+  }
+  .sign::after {
+    rotate: 90deg;
+  }
+  .service[open] .sign::after {
+    rotate: 0deg;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .service {
+      interpolate-size: allow-keywords;
+    }
+    .service::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height 0.35s var(--ease-out-expo),
+        content-visibility 0.35s allow-discrete;
+    }
+    .service[open]::details-content {
+      height: auto;
+    }
+  }
+</style>

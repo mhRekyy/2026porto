@@ -1,0 +1,234 @@
+---
+import { getEntry } from "astro:content";
+import { getImage, Image } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
+import Face from "../components/Face.astro";
+import BigFace from "../components/BigFace.astro";
+import Lamp from "../components/Lamp.astro";
+import { caseStudyUrl } from "../lib/projects";
+import { certificates, jobs, moreCertificates, numbers, projects, questions, services, tools } from "../data/home";
+import { site } from "../data/site";
+import { socials } from "../data/socials";
+import casual from "../assets/images/about.jpg";
+import portrait from "../assets/images/portrait.jpg";
+import "../styles/home.css";
+
+const work = await Promise.all(
+  projects.map(async (p) => {
+    const entry = await getEntry("projects", p.slug);
+    if (!entry?.data.cover) throw new Error(`Project "${p.slug}" needs a cover image`);
+    const cover = await getImage({ src: entry.data.cover, width: 1280, format: "webp" });
+    return { ...p, cover: cover.src, alt: entry.data.coverAlt, video: entry.data.video, caseStudy: caseStudyUrl(entry) };
+  }),
+);
+
+// Structured data so search engines understand who this site is about.
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  jobTitle: site.tagline,
+  url: site.url,
+  image: new URL(portrait.src, site.url).href,
+  email: `mailto:${site.email}`,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: site.address.locality,
+    addressRegion: site.address.region,
+    addressCountry: site.address.country,
+  },
+  sameAs: socials.filter((s) => s.href.startsWith("http")).map((s) => s.href),
+};
+---
+
+<BaseLayout jsonLd={personJsonLd}>
+  <div class="home">
+    <Hero />
+
+    <section class="num" aria-label="In numbers">
+      <div class="in">
+        <h2>Made for people<br />who use it daily</h2>
+        {
+          numbers.map((n) => (
+            <div>
+              <span class="big" data-n={n.value} data-a={n.suffix}>{`${n.value}${n.suffix}`}{n.ring && <svg class="circled" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M70 5C30-4 2 10 4 28S50 50 78 43 104 8 48 4" /></svg>}</span>
+              <p>{n.label}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="sec" id="about" aria-labelledby="about-title">
+      <div class="in">
+        <p class="lab">About me</p>
+        <h2 id="about-title">Designer first, developer since</h2>
+        <div class="abt">
+          <Image src={casual} alt="Muhammad Reky smiling on campus in a navy student shirt" widths={[420, 720, 1000]} sizes="(min-width: 800px) 460px, 100vw" />
+          <div class="qa">
+            <div class="say">
+              <Face />
+              <p class="ans" id="ans" aria-live="polite">{questions[0].a}</p>
+            </div>
+            <div class="qs">
+              <p>Ask me something</p>
+              <div id="qs">
+                {questions.map((item, i) => <button type="button" data-a={item.a} aria-pressed={i === 0 ? "true" : "false"}>{item.q}</button>)}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sand" id="projects" aria-labelledby="projects-title">
+      <div class="in ptop">
+        <div>
+          <p class="lab">Projects</p>
+          <h2 id="projects-title">Six things<br />I’ve built</h2>
+        </div>
+        <p>Derell and Meuripé are the newest. All six are online, so you can open them and try. <a class="txt" href="/project/">See every project</a></p>
+      </div>
+      <div class="panel">
+        <div>
+          <div class="shots" id="sh">
+            {
+              work.map((p, i) =>
+                p.video ? (
+                  <video class:list={{ on: i === 0 }} src={p.video} poster={p.cover} muted loop playsinline preload="none" aria-label={`${p.name} in use`} />
+                ) : (
+                  <img class:list={{ on: i === 0 }} src={p.cover} alt={p.alt} loading="lazy" decoding="async" />
+                ),
+              )
+            }
+          </div>
+          <div class="ket" aria-live="polite">
+            <p id="kt">{work[0].text}</p>
+            <div class="tautan">
+              <a id="ks" href={work[0].caseStudy}>How I built it</a>
+              <a id="ka" href={work[0].href} target="_blank" rel="noopener noreferrer">{work[0].link}</a>
+            </div>
+          </div>
+        </div>
+        <div class="plist" id="pl">
+          {
+            work.map((p, i) => (
+              <div class:list={{ on: i === 0 }}>
+                <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-text={p.text} data-link={p.link} data-href={p.href} data-case={p.caseStudy}>
+                  <span>{p.name}</span>
+                  <small>{p.type}</small>
+                </button>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="sec do" id="do" aria-labelledby="do-title">
+      <div class="in">
+        <h2 id="do-title">What I do, end to end</h2>
+        <p class="s">One person for the screen, the server and the model.</p>
+        <div class="blk">
+          <BigFace />
+          <div style="grid-column:span 9"><h3>{services[0].title}</h3><p>{services[0].text}</p></div>
+          <div style="grid-column:span 5"><h3>{services[1].title}</h3><p>{services[1].text}</p></div>
+          <BigFace glasses />
+          <div style="grid-column:span 4"><h3>{services[2].title}</h3><p>{services[2].text}</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="tools" aria-labelledby="tools-title">
+      <div class="in">
+        <div class="ptop" style="margin:0">
+          <div>
+            <p class="lab">Tools</p>
+            <h2 id="tools-title">What I work with</h2>
+          </div>
+          <div class="tabs" id="tb">
+            {["All", ...Object.keys(tools)].map((name, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"}>{name}</button>)}
+          </div>
+        </div>
+        <ul class="tl" id="tl">
+          {Object.entries(tools).flatMap(([group, items]) => items.map((item) => <li data-k={group}>{item}</li>))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="experience" style="padding-top:0" aria-labelledby="experience-title">
+      <div class="in">
+        <p class="lab">Experience</p>
+        <h2 id="experience-title" style="margin-bottom:40px">Where I’ve worked</h2>
+        <div class="rows" id="rw">
+          {
+            jobs.map((job) =>
+              job.text ? (
+                <div class:list={{ on: job.open }}>
+                  <button type="button" aria-expanded={job.open ? "true" : "false"}>
+                    <span>{job.role}</span>
+                    <span>{job.org}</span>
+                    <span>{job.period}</span>
+                    <i class="pl" />
+                  </button>
+                  <div class="fold"><div><p>{job.text}</p></div></div>
+                </div>
+              ) : (
+                <div class="tetap">
+                  <span>{job.role}</span>
+                  <span>{job.org}</span>
+                  {job.period && <span>{job.period}</span>}
+                </div>
+              ),
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sand" id="certificates" aria-labelledby="certificates-title">
+      <div class="in">
+        <p class="lab">Certificates</p>
+        <h2 id="certificates-title">Courses, competitions<br />and committees</h2>
+        <div class="cert">
+          {
+            certificates.map((c) => (
+              <div>
+                <h3>{c.title}</h3>
+                <p>{c.by}</p>
+                <svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-48L12-29 34-34 29-12 48 0 29 12 34 34 12 29 0 48-12 29-34 34-29 12-48 0-29-12-34-34-12-29Z" fill="var(--sig)"></path><circle r="13" fill="var(--paper)"></circle></svg>
+              </div>
+            ))
+          }
+        </div>
+        <div class="lagi" id="lagi">
+          <div class="fold">
+            <div>
+              {moreCertificates.map((c) => <div class="cr"><span>{c.title}</span><span>{c.by}</span><span>{c.year}</span></div>)}
+            </div>
+          </div>
+          <button type="button" class="btn" aria-expanded="false" data-more={`Show ${moreCertificates.length} more`}>Show {moreCertificates.length} more</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="talk" id="talk" aria-labelledby="talk-title">
+      <div class="ly">
+        <div class="in">
+          <h2 id="talk-title">Have something to build?</h2>
+          <p>A website, an app, or a model that needs an interface. Tell me about it and I’ll write back.</p>
+          <div class="aksi">
+            <a class="btn" href="/contact/">Write to me</a>
+            <a class="txt" href={`mailto:${site.email}`}>{site.email}</a>
+          </div>
+        </div>
+      </div>
+      <Lamp />
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import "../scripts/home.js";
+</script>

@@ -1,0 +1,114 @@
+---
+/**
+ * GitHub activity and two rows of tools drifting in opposite directions.
+ * The graph is real data: `npm run contributions` refreshes it.
+ */
+import activity from "../data/contributions.json";
+import { techStack } from "../data/tech";
+
+const rows = [techStack, [...techStack].reverse()];
+const start = new Date(`${activity.from}T00:00:00Z`).getUTCDay();
+---
+
+<div class="reveal overflow-hidden rounded-lg bg-surface shadow-card">
+  <div class="p-6">
+    <a href={`https://github.com/${activity.user}`} target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-fg hover:text-accent">
+      @{activity.user}<span class="sr-only"> on GitHub (opens in a new tab)</span>
+    </a>
+    <p class="text-xs text-muted">{activity.total} contributions in the last year</p>
+    <div class="graph mt-5" aria-hidden="true">
+      {[...activity.levels].map((level, i) => (
+        <i class={`l${level}`} style={i === 0 ? `grid-row-start:${start + 1}` : undefined} />
+      ))}
+    </div>
+  </div>
+  <div class="marquee flex flex-col gap-7.5 border-t border-line py-6">
+    {
+      rows.map((row, r) => (
+        <div class:list={["marquee-track flex w-max", r === 1 && "is-reverse"]}>
+          {[0, 1, 2, 3].map((copy) => (
+            <ul
+              class="marquee-list flex shrink-0"
+              aria-label={r + copy === 0 ? "Technologies I work with" : undefined}
+              aria-hidden={r + copy === 0 ? undefined : "true"}
+            >
+              {row.map((tech) => (
+                <li class="tool mr-7.5" style={`--brand: ${tech.color}`} title={tech.name}>
+                  <tech.icon class="size-9.5" fill="currentColor" aria-hidden="true" />
+                  <span class="sr-only">{tech.name}</span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .graph {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, 1fr);
+    gap: 3px;
+  }
+  .graph i {
+    aspect-ratio: 1.05;
+    border-radius: 2px;
+    background: var(--color-cell);
+  }
+  .graph .l1 {
+    background: color-mix(in oklab, var(--color-accent) 40%, var(--color-cell));
+  }
+  .graph .l2 {
+    background: color-mix(in oklab, var(--color-accent) 70%, var(--color-cell));
+  }
+  .graph :is(.l3, .l4) {
+    background: var(--color-accent);
+  }
+  @media (max-width: 767px) {
+    /* Phones show the most recent half of the year at a readable size. */
+    .graph {
+      grid-auto-columns: 0.6rem;
+      justify-content: end;
+      overflow: hidden;
+    }
+  }
+  .marquee {
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  }
+  .marquee-track {
+    animation: marquee 60s linear infinite;
+  }
+  .marquee-track.is-reverse {
+    animation-direction: reverse;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  .tool {
+    display: grid;
+    place-items: center;
+    width: 3.8rem;
+    height: 3.8rem;
+    border-radius: 8px;
+    background: rgb(187 187 187 / 0.1);
+    color: var(--color-muted);
+    transition: color 0.25s;
+  }
+  .tool:hover {
+    color: var(--brand);
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
+  }
+</style>

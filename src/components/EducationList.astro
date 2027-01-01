@@ -1,0 +1,42 @@
+---
+import { getCollection } from "astro:content";
+import Icon from "./Icon.astro";
+
+const schools = (await getCollection("education")).sort(
+  (a, b) => b.data.startYear - a.data.startYear,
+);
+---
+
+<ul class="grid gap-6">
+  {
+    schools.map(({ data }) => (
+      <li class="reveal rounded-3xl border border-line bg-surface p-6 sm:p-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h3 class="font-display text-2xl sm:text-3xl">{data.institution}</h3>
+            <p class="mt-1 text-fg/90">{data.degree}</p>
+            {data.location && (
+              <p class="mt-2 flex items-center gap-1.5 text-sm text-subtle">
+                <Icon name="map-pin" class="size-4" />
+                {data.location}
+              </p>
+            )}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <p class="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 font-mono text-xs text-muted">
+              <Icon name="calendar" class="size-3.5" />
+              {data.period}
+            </p>
+            {data.gpa && (
+              <p class="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/5 px-3 py-1 font-mono text-xs text-accent">
+                <Icon name="award" class="size-3.5" />
+                GPA {data.gpa}
+                {data.gpaScale && ` / ${data.gpaScale}`}
+              </p>
+            )}
+          </div>
+        </div>
+      </li>
+    ))
+  }
+</ul>

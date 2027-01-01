@@ -1,0 +1,163 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import SectionTitle from "../../components/SectionTitle.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { getProjects } from "../../lib/projects";
+
+// Sorted from the strongest (live demo) to the simplest — see `order` in each file.
+const projects = await getProjects(({ data }) => data.type === "development");
+const designProjects = await getProjects(({ data }) => data.type === "design");
+
+/** The two halves of the portfolio, linked at the top of the page. */
+const sections = [
+  { href: "#development", label: "Apps & AI/ML", count: projects.length },
+  { href: "#graphic-design", label: "Graphic Design", count: designProjects.length },
+];
+
+/**
+ * Category filter — pure CSS (radio buttons + :has()), no JavaScript.
+ * Applies to the development section only.
+ * "All" is checked by default, so every project is listed until a visitor
+ * picks a category. Groups come from `filters` in each project file.
+ */
+const groups = [
+  { id: "web", label: "Web" },
+  { id: "desktop", label: "Desktop" },
+  { id: "ai-ml", label: "AI/ML" },
+  { id: "fullstack", label: "Fullstack" },
+] as const;
+
+const filters = [
+  { id: "all", label: "All", count: projects.length },
+  ...groups.map((g) => ({
+    ...g,
+    count: projects.filter((p) => p.data.filters.includes(g.id)).length,
+  })),
+];
+
+// One rule per group: when its radio is checked, hide projects outside it.
+const filterCss = groups
+  .map(
+    (g) =>
+      `.projects:has(#filter-${g.id}:checked) .project-list > li:not([data-filters~="${g.id}"]){display:none}`,
+  )
+  .join("");
+---
+
+<BaseLayout
+  title="Projects"
+  description="Selected projects by Muhammad Reky, web developer: full-stack web apps with Next.js and Supabase, machine-learning tools and graphic design work."
+>
+  <header class="container-page pt-20 md:pt-32">
+    <SectionTitle
+      as="h1"
+      id="projects-title"
+      title="Things I've"
+      highlight="built"
+      description="Two sides of my work: apps and AI/ML projects, and graphic design. Each one comes with the problem, what I made and my role."
+    />
+
+    <nav class="reveal mt-10" aria-label="Project types">
+      <ul class="grid gap-4 sm:grid-cols-2">
+        {
+          sections.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                class="group flex items-center justify-between gap-4 rounded-3xl border border-line bg-surface p-6 transition-colors hover:border-accent"
+              >
+                <span>
+                  <span class="block font-display text-2xl">{s.label}</span>
+                  <span class="mt-1 block text-sm text-muted">{s.count} projects</span>
+                </span>
+                <Icon name="arrow-right" class="size-5 shrink-0 rotate-90 text-accent" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </header>
+
+  <section
+    id="development"
+    class="projects container-page py-20 sm:py-24"
+    aria-labelledby="development-title"
+  >
+    <SectionTitle
+      id="development-title"
+      title="Apps &"
+      highlight="AI/ML"
+      description="Web and desktop apps, plus machine-learning tools."
+    />
+
+    <style is:inline set:html={filterCss}></style>
+    <fieldset class="project-filters mt-10">
+      <legend class="sr-only">Filter development projects by category</legend>
+      <div class="flex flex-wrap gap-2">
+        {
+          filters.map((f) => (
+            <label class="cursor-pointer">
+              <input
+                type="radio"
+                name="project-filter"
+                id={`filter-${f.id}`}
+                value={f.id}
+                checked={f.id === "all"}
+                class="peer sr-only"
+              />
+              <span class="inline-flex items-center gap-2 border border-line px-4 py-2 text-sm text-muted transition-colors peer-checked:border-accent peer-checked:bg-accent peer-checked:text-accent-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-accent hover:text-fg peer-checked:hover:text-accent-ink">
+                {f.label}
+                <span class="font-mono text-xs opacity-70">{f.count}</span>
+              </span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <ul class="project-list mt-10 grid gap-8">
+      {
+        projects.map((project) => (
+          <li data-filters={project.data.filters.join(" ")}>
+            <ProjectCard project={project} variant="detailed" />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section
+    id="graphic-design"
+    class="border-t border-line py-20 sm:py-24"
+    aria-labelledby="graphic-design-title"
+  >
+    <div class="container-page">
+      <SectionTitle
+        id="graphic-design-title"
+        title="Graphic"
+        highlight="design"
+        description="Event branding, social media feeds and promotional materials."
+      />
+      <ul class="mt-10 grid items-start gap-8 lg:grid-cols-2">
+        {
+          designProjects.map((project) => (
+            <li>
+              <ProjectCard project={project} variant="detailed" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Browsers without :has() cannot filter, so they get the full list and no buttons. */
+  @supports not selector(:has(*)) {
+    .project-filters {
+      display: none;
+    }
+  }
+</style>
